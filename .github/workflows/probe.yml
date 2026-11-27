@@ -1,0 +1,27 @@
+name: Probe sources
+# Saves small samples of every source the project uses (public data, no keys), so field names are checked before use.
+on:
+  workflow_dispatch:
+  push:
+    paths: [scripts/probe.py, .github/workflows/probe.yml]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests==2.32.5
+      - run: python scripts/probe.py
+      - name: Commit samples
+        if: always()
+        run: |
+          git config user.name "Aditya Khetarpal"
+          git config user.email "80028073+AdityaKhetarpal@users.noreply.github.com"
+          git add data/raw/samples
+          git commit -m "Source samples from the probe" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
