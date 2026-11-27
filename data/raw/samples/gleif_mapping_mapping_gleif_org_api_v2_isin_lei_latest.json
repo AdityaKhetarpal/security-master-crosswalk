@@ -1,0 +1,4 @@
+{
+  "status": 200,
+  "body": "{\"data\":{\"type\":\"isin-lei\",\"id\":\"7b989bc4-d830-474f-853a-d4382171f2ca\",\"attributes\":{\"fileName\":\"isin-lei-20261127T081510.zip\",\"uploadedAt\":\"2026-11-27T08:15:10Z\",\"fileType\":\"zip\",\"downloadLink\":\"https:\\/\\/mapping.gleif.org\\/api\\/v2\\/isin-lei\\/7b989bc4-d830-474f-853a-d4382171f2ca\\/download\",\"processed\":true,\"valid\":true},\"links\":{\"self\":\"https:\\/\\/mapping.gleif.org\\/api\\/v2\\/isin-lei\\/7b989bc4-d830-474f-853a-d4382171f2ca\"}}}"
+}
