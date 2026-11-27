@@ -12,4 +12,5 @@ for ua in agents:
     for u in urls:
         r = requests.head(u, headers={"User-Agent": ua, "Accept-Encoding": "gzip, deflate"}, timeout=60, allow_redirects=True) if u.endswith(".zip") else \
             requests.get(u, headers={"User-Agent": ua, "Accept-Encoding": "gzip, deflate"}, timeout=60)
-        print(f"{r.status_code} {u} | UA={ua[:40]} | {r.text[:300]!r}")
+        import re as _re; t=_re.search(r'<title>(.*?)</title>', r.text, _re.S); body=_re.sub(r'<[^>]+>',' ',r.text); body=' '.join(body.split())
+        print(f"{r.status_code} {u} | UA={ua[:40]} | title={t.group(1).strip() if t else ''} | {body[:600]}")
