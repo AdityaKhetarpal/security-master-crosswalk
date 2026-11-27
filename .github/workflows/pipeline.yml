@@ -1,0 +1,55 @@
+name: Build the security master
+# Monthly (and on demand): N-PORT universe -> OpenFIGI -> GLEIF -> EDGAR -> dbt build with tests -> publish -> notebooks.
+# The SEC refuses requests from GitHub's shared servers, so its two files come from this repo's newest `nport-*` release,
+# which holds copies downloaded by hand from sec.gov (public-domain US government data).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 5 * *"        # 03:17 UTC on the 5th of every month
+permissions:
+  contents: write
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Reuse earlier OpenFIGI answers
+        uses: actions/cache@v4
+        with:
+          path: data/cache/openfigi.jsonl
+          key: openfigi-${{ github.run_id }}
+          restore-keys: openfigi-
+      - name: Get the SEC files from the newest nport release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release list --limit 50 --json tagName --jq '[.[] | select(.tagName | startswith("nport-"))][0].tagName')
+          if [ -z "$tag" ]; then echo "::error::No nport-* release found. See README: 'Add a new quarter'."; exit 1; fi
+          echo "using release $tag"
+          mkdir -p data/cache/nport
+          gh release download "$tag" --pattern '*_nport.zip' --dir data/cache/nport
+          gh release download "$tag" --pattern 'company_tickers_exchange.json' --dir data/cache
+          ls -la data/cache data/cache/nport
+      - name: Run the pipeline
+        env:
+          OPENFIGI_API_KEY: ${{ secrets.OPENFIGI_API_KEY }}   # optional; without it the keyless limit applies
+        run: python -m crosswalk.pipeline all --trigger "${{ github.event_name }}"
+      - name: Run the notebooks
+        run: python scripts/run_notebooks.py 01 02 03
+      - name: Commit the outputs
+        if: success()
+        run: |
+          git config user.name "Aditya Khetarpal"
+          git config user.email "80028073+AdityaKhetarpal@users.noreply.github.com"
+          git add data/raw/*.parquet data/raw/nport_meta.json data/outputs data/run_log.json data/review data/results.json notebooks web/public/data
+          git commit -m "Security master for $(python -c 'import json;print(json.load(open("data/raw/nport_meta.json"))["quarter"])')" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

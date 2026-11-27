@@ -1,0 +1,35 @@
+version: 2
+models:
+  - name: crosswalk
+    description: Every universe security once, with status (resolved or review), identifiers and the first rule it failed.
+    columns:
+      - name: security_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [resolved, review]
+      - name: review_reason
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [no_figi, ambiguous_figi, invalid_check_digit, reported_lei_bad_checksum, reported_lei_not_in_gleif,
+                         reported_lei_inactive, lei_disagreement, name_mismatch]
+      - name: universe_group
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [top, random]
+  - name: security_master
+    description: Securities that passed all five locked rules.
+    columns:
+      - name: security_id
+        data_tests: [unique, not_null]
+      - name: figi
+        data_tests: [not_null]
+  - name: review_queue
+    columns:
+      - name: review_reason
+        data_tests: [not_null]

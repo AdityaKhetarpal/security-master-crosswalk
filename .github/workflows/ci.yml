@@ -1,0 +1,47 @@
+name: CI
+# Every push: unit tests and the dbt build on synthetic data, then the real Airflow DAG run once with dag.test().
+on:
+  push:
+    paths-ignore: ["web/**", "**.md"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest
+  airflow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      AIRFLOW_HOME: /tmp/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      SMC_RAW_DIR: /tmp/smc/raw
+      SMC_WAREHOUSE: /tmp/smc/warehouse.duckdb
+      SMC_CACHE_DIR: /tmp/smc/cache
+      SMC_WEB_DIR: /tmp/smc/web
+      SMC_OUT_DIR: /tmp/smc/out
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Airflow 3.4.0 with its published constraints, then the pipeline
+        run: |
+          pip install "apache-airflow==3.4.0" --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.4.0/constraints-3.12.txt"
+          pip install dbt-core==1.12.7 dbt-duckdb==1.11.1 duckdb==2.0.1 pandas pyarrow
+          pip check
+      - name: Run the DAG once
+        run: |
+          export AIRFLOW__CORE__DAGS_FOLDER="$GITHUB_WORKSPACE/dags"
+          airflow db migrate
+          airflow dags reserialize
+          python tests/dag_smoke.py

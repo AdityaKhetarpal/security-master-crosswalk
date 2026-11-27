@@ -1,0 +1,19 @@
+version: 2
+sources:
+  - name: raw
+    description: Parquet files written by the Python extract steps (crosswalk/*.py).
+    meta:
+      external_location: "{{ env_var('SMC_RAW_DIR', '../data/raw') }}/{name}.parquet"
+    tables:
+      - name: universe
+        description: One row per security in the locked universe (top 5,000 by value plus a random 1,000), from SEC N-PORT.
+      - name: openfigi
+        description: One row per OpenFIGI result (a security can have many listings).
+      - name: openfigi_status
+        description: One row per security with the identifier asked and the number of results.
+      - name: gleif_isin_lei
+        description: ISIN-to-LEI pairs from GLEIF's daily relationship file, for universe ISINs.
+      - name: gleif_lei
+        description: LEI records from the GLEIF API for every LEI we saw.
+      - name: edgar_tickers
+        description: SEC ticker to CIK map.

@@ -1,9 +1,6 @@
 name: Probe sources
 # Saves small samples of every source the project uses (public data, no keys), so field names are checked before use.
-on:
-  workflow_dispatch:
-  push:
-    paths: [scripts/probe.py, .github/workflows/probe.yml]
+on: workflow_dispatch
 permissions:
   contents: write
 jobs:
