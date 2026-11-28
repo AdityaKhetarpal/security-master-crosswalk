@@ -1,0 +1,55 @@
+{
+ "locked_on": "2026-11-27",
+ "quarter": "2026q3",
+ "q1": {
+  "resolved": 4689,
+  "of": 6000,
+  "share": 0.7815,
+  "low": 0.772598485996645,
+  "high": 0.7901477131227761,
+  "target": 0.85,
+  "verdict": "not met"
+ },
+ "q2": {
+  "correct": 0,
+  "checked": 0,
+  "share": null,
+  "low": NaN,
+  "high": NaN,
+  "target": 0.98,
+  "verdict": "pending"
+ },
+ "q3": {
+  "agree": 3145,
+  "of": 3210,
+  "share": 0.9797507788161994,
+  "low": 0.9752389406500298,
+  "high": 0.9834544399558102,
+  "target": 0.95,
+  "verdict": "met"
+ },
+ "business": {
+  "review_per_1000": 218.5,
+  "value_share_resolved": 0.8803298790251698,
+  "conflicts": {
+   "funds report different issuer LEIs": 305,
+   "N-PORT LEI differs from GLEIF ISIN map": 65,
+   "reported LEI retired, merged or annulled": 20,
+   "reported LEI not found in GLEIF": 5,
+   "identifier fails its check digit": 2,
+   "ISIN maps to several share-class FIGIs": 1
+  },
+  "resolved_by_group": {
+   "random": 0.605,
+   "top": 0.8168
+  }
+ },
+ "reasons": {
+  "ambiguous_figi": 3,
+  "lei_disagreement": 59,
+  "name_mismatch": 1087,
+  "no_figi": 138,
+  "reported_lei_inactive": 19,
+  "reported_lei_not_in_gleif": 5
+ }
+}

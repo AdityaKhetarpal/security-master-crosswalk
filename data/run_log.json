@@ -1,0 +1,61 @@
+[
+ {
+  "started": "2026-11-28T07:15:59+00:00",
+  "trigger": "push",
+  "steps": [
+   {
+    "step": "openfigi",
+    "seconds": 1550.2,
+    "ok": true,
+    "out": {
+     "securities": 6000,
+     "with_results": 5862,
+     "result_rows": 323408
+    }
+   },
+   {
+    "step": "gleif",
+    "seconds": 55.1,
+    "ok": true,
+    "out": {
+     "isin_lei_file": "isin-lei-20261127T081510.zip",
+     "isin_lei_rows": 3239,
+     "leis_asked": 3760,
+     "leis_found": 3755
+    }
+   },
+   {
+    "step": "edgar",
+    "seconds": 0.0,
+    "ok": true,
+    "out": {
+     "tickers": 10400,
+     "source": "saved copy"
+    }
+   },
+   {
+    "step": "dbt",
+    "seconds": 2.5,
+    "ok": true,
+    "out": {
+     "dbt": "build",
+     "ok": true
+    }
+   },
+   {
+    "step": "publish",
+    "seconds": 0.1,
+    "ok": true,
+    "out": {
+     "securities": 6000,
+     "files": [
+      "overview.json",
+      "lookup.json",
+      "runs.json"
+     ]
+    }
+   }
+  ],
+  "ok": true
+ }
+]

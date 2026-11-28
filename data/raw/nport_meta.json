@@ -1,0 +1,12 @@
+{
+  "quarter": "2026q3",
+  "source": "browser",
+  "report_dates": ["2024-04-30", "2026-07-31"],
+  "funds": 13937,
+  "values_rebuilt": 2,
+  "holdings_in_scope": 3452658,
+  "securities": 228427,
+  "value_usd_in_scope": 41992051299433.016,
+  "universe": 6000,
+  "top_value_share": 0.8741160801819238
+}

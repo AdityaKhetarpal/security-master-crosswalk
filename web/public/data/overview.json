@@ -1,0 +1,152 @@
+{
+ "nport": {
+  "quarter": "2026q3",
+  "source": "browser",
+  "report_dates": [
+   "2024-04-30",
+   "2026-07-31"
+  ],
+  "funds": 13937,
+  "values_rebuilt": 2,
+  "holdings_in_scope": 3452658,
+  "securities": 228427,
+  "value_usd_in_scope": 41992051299433.016,
+  "universe": 6000,
+  "top_value_share": 0.8741160801819238
+ },
+ "metrics": [
+  {
+   "universe_group": "all",
+   "securities": 6000,
+   "resolved": 4689,
+   "review": 1311,
+   "review_per_1000": 218.5,
+   "value_usd": 36729553466739.016,
+   "value_usd_resolved": 32334123360022.984
+  },
+  {
+   "universe_group": "top",
+   "securities": 5000,
+   "resolved": 4084,
+   "review": 916,
+   "review_per_1000": 183.2,
+   "value_usd": 36705927280658.65,
+   "value_usd_resolved": 32314672290844.07
+  },
+  {
+   "universe_group": "random",
+   "securities": 1000,
+   "resolved": 605,
+   "review": 395,
+   "review_per_1000": 395.0,
+   "value_usd": 23626186080.36496,
+   "value_usd_resolved": 19451069178.91497
+  }
+ ],
+ "reasons": [
+  {
+   "review_reason": "name_mismatch",
+   "universe_group": "top",
+   "n": 712,
+   "value_usd": 3572999335218.0757
+  },
+  {
+   "review_reason": "name_mismatch",
+   "universe_group": "random",
+   "n": 375,
+   "value_usd": 3547794238.2400002
+  },
+  {
+   "review_reason": "no_figi",
+   "universe_group": "top",
+   "n": 127,
+   "value_usd": 291773124321.5297
+  },
+  {
+   "review_reason": "lei_disagreement",
+   "universe_group": "top",
+   "n": 56,
+   "value_usd": 327086263956.39984
+  },
+  {
+   "review_reason": "reported_lei_inactive",
+   "universe_group": "top",
+   "n": 15,
+   "value_usd": 98351376258.43997
+  },
+  {
+   "review_reason": "no_figi",
+   "universe_group": "random",
+   "n": 11,
+   "value_usd": 225252141.58999997
+  },
+  {
+   "review_reason": "reported_lei_not_in_gleif",
+   "universe_group": "top",
+   "n": 4,
+   "value_usd": 98824823724.99007
+  },
+  {
+   "review_reason": "reported_lei_inactive",
+   "universe_group": "random",
+   "n": 4,
+   "value_usd": 21788374.230000004
+  },
+  {
+   "review_reason": "lei_disagreement",
+   "universe_group": "random",
+   "n": 3,
+   "value_usd": 174125360.2
+  },
+  {
+   "review_reason": "ambiguous_figi",
+   "universe_group": "top",
+   "n": 2,
+   "value_usd": 2220066335.2900004
+  },
+  {
+   "review_reason": "ambiguous_figi",
+   "universe_group": "random",
+   "n": 1,
+   "value_usd": 199559059.32
+  },
+  {
+   "review_reason": "reported_lei_not_in_gleif",
+   "universe_group": "random",
+   "n": 1,
+   "value_usd": 6597727.87
+  }
+ ],
+ "conflicts": [
+  {
+   "conflict": "funds report different issuer LEIs",
+   "n": 305,
+   "value_usd": 3257904388764.0845
+  },
+  {
+   "conflict": "N-PORT LEI differs from GLEIF ISIN map",
+   "n": 65,
+   "value_usd": 340475823465.51984
+  },
+  {
+   "conflict": "reported LEI retired, merged or annulled",
+   "n": 20,
+   "value_usd": 99179407250.99998
+  },
+  {
+   "conflict": "reported LEI not found in GLEIF",
+   "n": 5,
+   "value_usd": 98831421452.86006
+  },
+  {
+   "conflict": "identifier fails its check digit",
+   "n": 2,
+   "value_usd": 1294970450.04
+  },
+  {
+   "conflict": "ISIN maps to several share-class FIGIs",
+   "n": 1,
+   "value_usd": 626983104.5800005
+  }
+ ]
+}
