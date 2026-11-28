@@ -15,7 +15,7 @@ export default function Page() {
         <h1>Look up a security</h1>
         <p>All {num(rows.length)} securities in the universe, with every identifier the crosswalk found and, if a person needs to look, why.</p>
       </header>
-      <Lookup />
+      <Lookup initial={rows.slice(0, 12)} />
     </div>
   );
 }

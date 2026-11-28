@@ -15,3 +15,4 @@ web/.vercel/
 .pytest_cache/
 airflow/
 dbt/.user.yml
+web/tsconfig.tsbuildinfo

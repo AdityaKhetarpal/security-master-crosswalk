@@ -23,7 +23,8 @@ export default function Page() {
         <h1>The review queue</h1>
         <p>
           {num(queue.length)} of {num(total)} securities ({pct(queue.length / total)}) failed at least one rule. Each is listed under the first
-          rule it failed, the way a data-operations analyst would work through them.
+          rule it failed, the way a data-operations analyst would work through them.{" "}
+          <a href="/review/queue.csv" download>Download all {num(queue.length)} as a CSV</a>.
         </p>
       </header>
 
@@ -49,7 +50,10 @@ export default function Page() {
 
       <section className="section">
         <h2>Where the sources disagree</h2>
-        <p className="sub">One security can show more than one conflict. These are the cases a security master exists to catch before they reach a report.</p>
+        <p className="sub">
+          One security can show more than one conflict, and these counts include every security, not only the first rule each one failed. That is
+          why a conflict can appear here when its rule shows no securities above: those securities had already failed an earlier rule.
+        </p>
         <div className="table-wrap" tabIndex={0} role="region" aria-label="Conflicts between sources">
           <table>
             <thead><tr><th scope="col">Conflict</th><th scope="col" className="num">Securities</th><th scope="col" className="num">Value held</th></tr></thead>
@@ -64,6 +68,10 @@ export default function Page() {
 
       <section className="section">
         <h2>The 40 largest in the queue</h2>
+        <p className="sub">
+          By value held. The other {num(queue.length - top.length)} are in the CSV and in the <a href="/lookup">lookup</a>. A dash means the source had no
+          value for that field.
+        </p>
         <div className="table-wrap" tabIndex={0} role="region" aria-label="Largest securities in the review queue">
           <table>
             <thead><tr><th scope="col">Security</th><th scope="col">Funds called it</th><th scope="col">OpenFIGI calls it</th><th scope="col">Reason</th><th scope="col" className="num">Value held</th></tr></thead>

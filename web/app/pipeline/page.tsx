@@ -20,6 +20,7 @@ function runs(): Run[] {
 }
 
 const REPO = "https://github.com/AdityaKhetarpal/security-master-crosswalk";
+const TRIGGER: Record<string, string> = { schedule: "monthly schedule", push: "new data pushed", workflow_dispatch: "by hand", manual: "by hand" };
 
 export default function Page() {
   const history = runs();
@@ -52,7 +53,7 @@ export default function Page() {
       <section className="section">
         <h2>Recent runs</h2>
         {history.length === 0 ? (
-          <p className="note">No scheduled run has been recorded yet.</p>
+          <p className="note">No run has been recorded yet. <a href={`${REPO}/actions/workflows/pipeline.yml`}>See the GitHub Actions history</a>.</p>
         ) : (
           <div className="table-wrap" tabIndex={0} role="region" aria-label="Recent pipeline runs">
             <table>
@@ -63,7 +64,7 @@ export default function Page() {
                   const mins = r.steps.reduce((s, x) => s + x.seconds, 0) / 60;
                   return (
                     <tr key={r.started}>
-                      <td>{r.started.replace("T", " ").slice(0, 16)}</td><td>{r.trigger === "schedule" ? "schedule" : "by hand"}</td>
+                      <td>{r.started.replace("T", " ").slice(0, 16)}</td><td>{TRIGGER[r.trigger] ?? "by hand"}</td>
                       <td>{r.ok ? "succeeded" : `failed at ${r.steps.find((x) => !x.ok)?.step}`}</td>
                       <td className="num">{mins.toFixed(1)}</td><td>{slow ? `${slow.step} (${(slow.seconds / 60).toFixed(1)} min)` : "–"}</td>
                     </tr>

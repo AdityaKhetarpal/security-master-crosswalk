@@ -28,6 +28,9 @@ def log_run(record: dict) -> None:
     runs = json.loads(path.read_text()) if path.exists() else []
     runs = (runs + [record])[-30:]                 # keep the last 30 runs
     path.write_text(json.dumps(runs, indent=1))
+    # The publish step copies the log before this run has finished, so copy it again now that this run is in it.
+    if publish.WEB.exists():
+        (publish.WEB / "runs.json").write_text(path.read_text())
 
 
 def main() -> None:

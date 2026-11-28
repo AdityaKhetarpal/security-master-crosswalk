@@ -1,8 +1,9 @@
 import Link from "next/link";
 import Vanta from "@/components/Vanta";
-import Crosswalk from "@/components/Crosswalk";
+import Crosswalk, { type Case, type Step } from "@/components/Crosswalk";
 import RuleLadder from "@/components/RuleLadder";
-import { metric, num, overview, pct, quarterName, results, rows, usd } from "@/lib/data";
+import Dots from "@/components/Dots";
+import { metric, num, overview, pct, quarterName, results, rows, usd, type Row } from "@/lib/data";
 
 const LD = {
   "@context": "https://schema.org", "@type": "Dataset",
@@ -24,14 +25,30 @@ export default function Home() {
   const featured =
     rows.find((r) => r.status === "resolved" && r.reported_lei && r.mapped_lei && r.cik) ??
     rows.find((r) => r.status === "resolved")!;
+  // The largest security that passed rules 1 to 4 and failed only on the names: the most common way into the queue.
+  const held =
+    rows.find((r) => r.review_reason === "name_mismatch" && r.reported_lei && r.reported_lei === r.mapped_lei && r.cik) ??
+    rows.find((r) => r.review_reason === "name_mismatch");
   const failed = results.reasons;
-  const steps = [
-    { rule: "One FIGI", left: { label: "ISIN", value: s(featured.isin), code: true }, right: { label: "Share-class FIGI", value: s(featured.figi), code: true } },
-    { rule: "Check digits", left: { label: "CUSIP", value: s(featured.cusip), code: true }, right: { label: "Both codes", value: "valid" } },
-    { rule: "Live issuer LEI", left: { label: "Issuer LEI", value: s(featured.reported_lei), code: true }, right: { label: "GLEIF legal name", value: s(featured.issuer_legal_name) } },
-    { rule: "LEI sources agree", left: { label: "Reported by the funds", value: s(featured.reported_lei), code: true }, right: { label: "GLEIF ISIN-to-LEI file", value: s(featured.mapped_lei), code: true } },
-    { rule: "Names agree", left: { label: "Issuer name", value: s(featured.nport_issuer_name) }, right: { label: "OpenFIGI name", value: s(featured.figi_name) } },
+  const stepsFor = (r: Row, namesOk: boolean): Step[] => [
+    { rule: "One FIGI", ok: true, left: { label: "ISIN", value: s(r.isin), code: true }, right: { label: "Share-class FIGI", value: s(r.figi), code: true } },
+    { rule: "Check digits", ok: true, left: { label: "CUSIP", value: s(r.cusip), code: true }, right: { label: "Both codes", value: "valid" } },
+    { rule: "Live issuer LEI", ok: true, left: { label: "Issuer LEI", value: s(r.reported_lei), code: true }, right: { label: "GLEIF legal name", value: s(r.issuer_legal_name) } },
+    { rule: "LEI sources agree", ok: true, left: { label: "Reported by the funds", value: s(r.reported_lei), code: true }, right: { label: "GLEIF ISIN-to-LEI file", value: s(r.mapped_lei), code: true } },
+    { rule: "Names agree", ok: namesOk, left: { label: "Issuer name", value: s(r.nport_issuer_name) }, right: { label: "OpenFIGI name", value: s(r.figi_name) } },
   ];
+  const cases: Case[] = [
+    {
+      key: "matched", tab: "Matched", tone: "match", title: s(featured.figi_name), steps: stepsFor(featured, true),
+      outcome: `${s(featured.nport_issuer_name)} passed all five rules and became one row in the security master${featured.cik ? `, joined to SEC CIK ${featured.cik}` : ""}.`,
+    },
+  ];
+  if (held) {
+    cases.push({
+      key: "review", tab: "Needs a person", tone: "hold", title: s(held.figi_name), steps: stepsFor(held, false),
+      outcome: `The funds call it “${s(held.nport_issuer_name)}” and OpenFIGI calls it “${s(held.figi_name)}”: the same company, but the names don’t match, so after passing four rules it waits for a person. Most of the queue looks like this: of ${ex.checked} checked by hand, ${ex.yes} were the right security anyway.`,
+    });
+  }
 
   return (
     <>
@@ -40,20 +57,20 @@ export default function Home() {
         <Vanta />
         <div className="wrap hero-in">
           <h1 className="display">
-            {pct(q1.share, 0)} of the securities US funds hold match one FIGI and one issuer on their own. The other {pct(1 - (q1.share ?? 0), 0)} need a person.
+            <span className="t-match">{pct(q1.share, 0)}</span> of the securities US funds hold match one FIGI and one issuer on their own. The
+            other <span className="t-hold">{pct(1 - (q1.share ?? 0), 0)}</span> need a person.
           </h1>
           <p className="lead">
             We took {num(all.securities)} securities from the portfolios US mutual funds and ETFs filed with the SEC in {quarterName(overview.nport.quarter)},
             and matched each one to a global identifier (FIGI) and a legal entity (LEI) using five rules fixed before any data was
             downloaded. A security that breaks any rule goes to a review queue with the reason.
           </p>
+          <p className="hero-links">
+            <Link href="/lookup">Look up any of the {num(all.securities)} securities</Link>, or open <Link href="/review">the review queue</Link>.
+          </p>
         </div>
         <div className="wrap">
-          <Crosswalk
-            title={s(featured.figi_name)}
-            steps={steps}
-            outcome={`${s(featured.nport_issuer_name)} passed all five rules and became one row in the security master${featured.cik ? `, joined to SEC CIK ${featured.cik}` : ""}.`}
-          />
+          <Crosswalk cases={cases} />
         </div>
       </section>
 
@@ -98,19 +115,22 @@ export default function Home() {
 
         <section className="section">
           <h2>Found after the test: the name rule is the strict one</h2>
-          <p className="sub">
+          <p className="body-copy">
             Not part of the locked test. Most of the review queue ({num(results.reasons.name_mismatch ?? 0)} securities) failed only because the fund&apos;s
-            issuer name and OpenFIGI&apos;s name didn&apos;t match. OpenFIGI abbreviates: &ldquo;US TREASURY N/B&rdquo;, &ldquo;CA HSG FIN AGY-T&rdquo;. Of 50 of
-            them checked by hand, {ex.yes} were the right security anyway, {ex.no} were genuinely wrong and {ex.unclear} were unclear. If a confirmed issuer
-            LEI could stand in for the name, {pct(results.exploratory.resolved_if_lei_confirms_issuer, 0)} would resolve on their own. The rule stays as
-            locked; this is the change to test next quarter.
+            issuer name and OpenFIGI&apos;s name didn&apos;t match. OpenFIGI abbreviates: &ldquo;US TREASURY N/B&rdquo;, &ldquo;CA HSG FIN AGY-T&rdquo;.
+            A person checked {ex.checked} of them by hand:
+          </p>
+          <Dots yes={ex.yes} no={ex.no} unclear={ex.unclear} />
+          <p className="sub">
+            If a confirmed issuer LEI could stand in for the name, {pct(results.exploratory.resolved_if_lei_confirms_issuer, 0)} of these would resolve on
+            their own. The rule stays as locked; this is the change to test next quarter.
           </p>
         </section>
 
         <section className="section split">
           <div>
-            <h2>What it saves</h2>
-            <p className="sub">The numbers a data-operations team would track for this job.</p>
+            <h2>What it means for data operations</h2>
+            <p className="sub">The numbers a team running this job would track each month.</p>
           </div>
           <dl className="facts">
             <div><dt>Securities a person has to look at, per 1,000</dt><dd>{num(Math.round(results.business.review_per_1000))}</dd></div>

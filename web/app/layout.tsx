@@ -7,6 +7,7 @@ import Motion from "@/components/Motion";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const SITE = "https://security-master-crosswalk.vercel.app";
+const MOTION_FLAG = `if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -25,11 +26,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Before first paint: mark that motion is allowed, so the crosswalk can start hidden and draw in without a flash. */}
+        <script dangerouslySetInnerHTML={{ __html: MOTION_FLAG }} />
+      </head>
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <Nav />
-        <main id="main">{children}</main>
+        <main id="main" tabIndex={-1}>{children}</main>
         <footer>
           <div className="wrap">
             <span>Data: SEC Form N-PORT data sets and company tickers (US government works), OpenFIGI API (FIGIs are public domain), GLEIF API and ISIN-to-LEI file.</span>
