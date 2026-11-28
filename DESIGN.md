@@ -33,4 +33,5 @@ data people who want to check the method (a few minutes).
 - Tables that scroll sideways are focusable regions; every control is at least 44px tall; a skip link leads to the content.
 
 ## Change log
+- 2026-11-28: deployed to security-master-crosswalk.vercel.app with the 2026 Q3 results.
 - 2026-11-27: first design (frontend-design, design-council).
