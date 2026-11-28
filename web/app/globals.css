@@ -124,6 +124,7 @@ p { margin: 0 0 12px; }
 .v-met { background: var(--match-soft); color: var(--match); }
 .v-not-met { background: var(--hold-soft); color: var(--hold); }
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); margin-top: 14px; }
+.table-wrap table { min-width: 640px; }          /* on a phone the table scrolls sideways inside its box instead of squeezing */
 table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
 th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--muted); font-weight: 600; font-size: 14px; background: var(--surface); white-space: nowrap; }
