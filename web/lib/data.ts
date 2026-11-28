@@ -16,6 +16,7 @@ export const results = resultsJson as unknown as {
   quarter: string; q1: Q; q2: Q; q3: Q;
   business: { review_per_1000: number; value_share_resolved: number; conflicts: Record<string, number>; resolved_by_group: Record<string, number> };
   reasons: Record<string, number>;
+  exploratory: { name_mismatch_check: { checked: number; yes: number; no: number; unclear: number }; resolved_if_lei_confirms_issuer: number };
 };
 
 const lk = lookupJson as unknown as { columns: string[]; rows: (string | number | null)[][] };
@@ -42,7 +43,11 @@ export const REASON_TEXT: Record<string, string> = {
   name_mismatch: "the issuer names don't match",
 };
 
-export const pct = (x: number | null | undefined, d = 1) => (x == null || Number.isNaN(x) ? "–" : `${(x * 100).toFixed(d)}%`);
+export const pct = (x: number | null | undefined, d = 1) => {
+  if (x == null || Number.isNaN(x)) return "–";
+  const f = 10 ** d;
+  return `${(Math.round(x * 100 * f + 1e-9) / f).toFixed(d)}%`;   // round half up, so 78.15% shows as 78.2%
+};
 export const num = (x: number) => x.toLocaleString("en-US");
 export const usd = (x: number) =>
   x >= 1e12 ? `$${(x / 1e12).toFixed(2)} trillion` : x >= 1e9 ? `$${(x / 1e9).toFixed(1)} billion` : `$${(x / 1e6).toFixed(0)} million`;

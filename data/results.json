@@ -11,13 +11,13 @@
   "verdict": "not met"
  },
  "q2": {
-  "correct": 0,
-  "checked": 0,
-  "share": null,
-  "low": NaN,
-  "high": NaN,
+  "correct": 200,
+  "checked": 200,
+  "share": 1.0,
+  "low": 0.986650495465046,
+  "high": 1.0,
   "target": 0.98,
-  "verdict": "pending"
+  "verdict": "met"
  },
  "q3": {
   "agree": 3145,
@@ -51,5 +51,26 @@
   "no_figi": 138,
   "reported_lei_inactive": 19,
   "reported_lei_not_in_gleif": 5
+ },
+ "exploratory": {
+  "name_mismatch_check": {
+   "checked": 50,
+   "yes": 46,
+   "no": 2,
+   "unclear": 2,
+   "low_yes": 0.8332923635138669,
+   "high_yes": 0.9635804797711276
+  },
+  "name_mismatch_by_type": {
+   "Muni": 369,
+   "Note": 261,
+   "Mutual Fund": 176,
+   "Bond": 131,
+   "Govt": 56,
+   "Bill": 29,
+   "Pool": 23,
+   "Common Stock": 19
+  },
+  "resolved_if_lei_confirms_issuer": 0.8606666666666667
  }
 }

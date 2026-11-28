@@ -113,3 +113,47 @@ text = json.dumps(results, indent=1, default=float)
 (ROOT / "web" / "public" / "data").mkdir(parents=True, exist_ok=True)
 (ROOT / "web" / "public" / "data" / "results.json").write_text(text)
 print(text[:800])
+
+# %% [markdown]
+# ## Exploratory: what the name rule sends to review
+# **Not part of the locked test.** After seeing the results, 50 securities sent to review only by rule 5 (names
+# disagree) were drawn at random (seed 7) and checked by hand, the same way as the locked sample. This shows whether the
+# name rule is catching wrong matches or mostly blocking right ones.
+
+# %% [markdown]
+# ### Read the exploratory labels
+
+# %%
+nm = pd.read_csv(ROOT / "data" / "review" / "name_mismatch_check.csv", dtype=str)
+nm_counts = nm["correct"].value_counts().to_dict()          # yes / no / unclear
+nm_low, nm_high = wilson(nm_counts.get("yes", 0), len(nm))
+print(nm_counts, f"right security anyway: {nm_counts.get('yes', 0) / len(nm):.0%} ({nm_low:.0%} to {nm_high:.0%})")
+nm[nm["correct"] != "yes"][["security_id", "nport_issuer_name", "figi_name", "correct", "note"]]
+
+# %% [markdown]
+# ### Which kinds of security fail the name rule
+# Government and municipal bonds carry Bloomberg's abbreviated issuer names ("US TREASURY N/B", "CA HSG FIN AGY-T").
+
+# %%
+names = data[data["review_reason"] == "name_mismatch"]
+by_type = names["security_type2"].value_counts().head(8)
+by_type
+
+# %% [markdown]
+# ### What if a confirmed issuer LEI could stand in for the name?
+# A what-if, not a result: if rule 5 also passed whenever both LEI sources name the same issuer, how many would resolve?
+
+# %%
+alt = (data["status"] == "resolved") | ((data["review_reason"] == "name_mismatch") & (data["leis_agree"] == True))  # noqa: E712
+print(f"resolved under the what-if rule: {alt.mean():.1%} (locked rule: {q1['share']:.1%})")
+
+# %% [markdown]
+# ### Save the exploratory numbers next to the locked ones
+
+# %%
+results["exploratory"] = {"name_mismatch_check": {"checked": len(nm), **nm_counts, "low_yes": nm_low, "high_yes": nm_high},
+                          "name_mismatch_by_type": by_type.to_dict(), "resolved_if_lei_confirms_issuer": float(alt.mean())}
+text = json.dumps(results, indent=1, default=float)
+(ROOT / "data" / "results.json").write_text(text)
+(ROOT / "web" / "public" / "data" / "results.json").write_text(text)
+print(json.dumps(results["exploratory"], indent=1, default=float))

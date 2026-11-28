@@ -19,6 +19,7 @@ const s = (v: unknown) => (v == null ? "–" : String(v));
 
 export default function Home() {
   const all = metric("all");
+  const ex = results.exploratory.name_mismatch_check;
   const q1 = results.q1, q2 = results.q2, q3 = results.q3;
   const featured =
     rows.find((r) => r.status === "resolved" && r.reported_lei && r.mapped_lei && r.cik) ??
@@ -39,10 +40,10 @@ export default function Home() {
         <Vanta />
         <div className="wrap hero-in">
           <h1 className="display">
-            {pct(q1.share, 0)} of the securities US funds hold matched themselves. The other {pct(1 - (q1.share ?? 0), 0)} need a person.
+            {pct(q1.share, 0)} of the securities US funds hold match one FIGI and one issuer on their own. The other {pct(1 - (q1.share ?? 0), 0)} need a person.
           </h1>
           <p className="lead">
-            We took {num(all.securities)} securities from the portfolios US mutual funds and ETFs filed with the SEC for {quarterName(overview.nport.quarter)},
+            We took {num(all.securities)} securities from the portfolios US mutual funds and ETFs filed with the SEC in {quarterName(overview.nport.quarter)},
             and matched each one to a global identifier (FIGI) and a legal entity (LEI) using five rules fixed before any data was
             downloaded. A security that breaks any rule goes to a review queue with the reason.
           </p>
@@ -95,6 +96,17 @@ export default function Home() {
           </table>
         </section>
 
+        <section className="section">
+          <h2>Found after the test: the name rule is the strict one</h2>
+          <p className="sub">
+            Not part of the locked test. Most of the review queue ({num(results.reasons.name_mismatch ?? 0)} securities) failed only because the fund&apos;s
+            issuer name and OpenFIGI&apos;s name didn&apos;t match. OpenFIGI abbreviates: &ldquo;US TREASURY N/B&rdquo;, &ldquo;CA HSG FIN AGY-T&rdquo;. Of 50 of
+            them checked by hand, {ex.yes} were the right security anyway, {ex.no} were genuinely wrong and {ex.unclear} were unclear. If a confirmed issuer
+            LEI could stand in for the name, {pct(results.exploratory.resolved_if_lei_confirms_issuer, 0)} would resolve on their own. The rule stays as
+            locked; this is the change to test next quarter.
+          </p>
+        </section>
+
         <section className="section split">
           <div>
             <h2>What it saves</h2>
@@ -103,7 +115,7 @@ export default function Home() {
           <dl className="facts">
             <div><dt>Securities a person has to look at, per 1,000</dt><dd>{num(Math.round(results.business.review_per_1000))}</dd></div>
             <div><dt>Share of the universe&apos;s value resolved automatically</dt><dd>{pct(results.business.value_share_resolved)}</dd></div>
-            <div><dt>Value of in-scope holdings this quarter</dt><dd>{usd(overview.nport.value_usd_in_scope)}</dd></div>
+            <div><dt>Equity and debt holdings the funds reported (funds that hold other funds count twice)</dt><dd>{usd(overview.nport.value_usd_in_scope)}</dd></div>
             <div><dt>Funds whose latest portfolio was read</dt><dd>{num(overview.nport.funds)}</dd></div>
           </dl>
         </section>
