@@ -13,6 +13,15 @@ from . import config
 
 def run() -> dict:
     path = config.CACHE / "company_tickers_exchange.json"
+    saved = config.RAW / "sec_company_tickers.csv"      # a copy saved from a browser on sec.gov (see README)
+    if not path.exists() and saved.exists():
+        data = pd.read_csv(saved, dtype=str)
+        data["ticker"] = data["ticker"].str.upper()
+        data["cik"] = data["cik"].astype(int).map(lambda c: f"{c:010d}")
+        if "name" not in data:
+            data["name"] = None
+        data[["cik", "name", "ticker", "exchange"]].to_parquet(config.RAW / "edgar_tickers.parquet", index=False)
+        return {"tickers": len(data), "source": "saved copy"}
     if path.exists():
         raw = json.loads(path.read_text())
     else:

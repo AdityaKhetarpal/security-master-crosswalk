@@ -1,11 +1,14 @@
 name: Build the security master
-# Monthly (and on demand): N-PORT universe -> OpenFIGI -> GLEIF -> EDGAR -> dbt build with tests -> publish -> notebooks.
-# The SEC refuses requests from GitHub's shared servers, so its two files come from this repo's newest `nport-*` release,
-# which holds copies downloaded by hand from sec.gov (public-domain US government data).
+# Monthly (and on demand): universe -> OpenFIGI -> GLEIF -> EDGAR -> dbt build with tests -> publish -> notebooks.
+# The SEC refuses requests from GitHub's shared servers. So the universe comes from one of two places:
+#   1. a `nport-*` release holding the SEC's quarterly N-PORT ZIP (then `extract` runs here), or
+#   2. data/raw/universe_<quarter>.csv, built in a browser on sec.gov with scripts/nport_browser.js.
 on:
   workflow_dispatch:
   schedule:
     - cron: "17 3 5 * *"        # 03:17 UTC on the 5th of every month
+  push:
+    paths: ["data/raw/universe_*.csv"]
 permissions:
   contents: write
 concurrency:
@@ -28,21 +31,27 @@ jobs:
           path: data/cache/openfigi.jsonl
           key: openfigi-${{ github.run_id }}
           restore-keys: openfigi-
-      - name: Get the SEC files from the newest nport release
+      - name: Find the universe
+        id: source
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=$(gh release list --limit 50 --json tagName --jq '[.[] | select(.tagName | startswith("nport-"))][0].tagName')
-          if [ -z "$tag" ]; then echo "::error::No nport-* release found. See README: 'Add a new quarter'."; exit 1; fi
-          echo "using release $tag"
-          mkdir -p data/cache/nport
-          gh release download "$tag" --pattern '*_nport.zip' --dir data/cache/nport
-          gh release download "$tag" --pattern 'company_tickers_exchange.json' --dir data/cache
-          ls -la data/cache data/cache/nport
+          tag=$(gh release list --limit 50 --json tagName --jq '[.[] | select(.tagName | startswith("nport-"))][0].tagName' || true)
+          if [ -n "$tag" ]; then
+            mkdir -p data/cache/nport
+            gh release download "$tag" --pattern '*_nport.zip' --dir data/cache/nport
+            gh release download "$tag" --pattern 'company_tickers_exchange.json' --dir data/cache || true
+            echo "steps=all" >> "$GITHUB_OUTPUT"
+          else
+            csv=$(ls data/raw/universe_*.csv | sort | tail -1)
+            q=$(basename "$csv" .csv | sed 's/universe_//')
+            python scripts/universe_from_csv.py "$csv" "data/raw/nport_meta_$q.json"
+            echo "steps=openfigi gleif edgar dbt publish" >> "$GITHUB_OUTPUT"
+          fi
       - name: Run the pipeline
         env:
           OPENFIGI_API_KEY: ${{ secrets.OPENFIGI_API_KEY }}   # optional; without it the keyless limit applies
-        run: python -m crosswalk.pipeline all --trigger "${{ github.event_name }}"
+        run: python -m crosswalk.pipeline ${{ steps.source.outputs.steps }} --trigger "${{ github.event_name }}"
       - name: Run the notebooks
         run: python scripts/run_notebooks.py 01 02 03
       - name: Commit the outputs

@@ -80,6 +80,7 @@ def holdings(folder: Path) -> pd.DataFrame:
     return con.execute(f"""
         WITH filings AS (
             SELECT s.ACCESSION_NUMBER, coalesce(i.SERIES_ID, 'acc:' || s.ACCESSION_NUMBER) AS series_id,
+                   try_cast(i.NET_ASSETS AS DOUBLE) AS net_assets,
                    i.SERIES_NAME AS series_name, {_date('s.REPORT_DATE')} AS report_date, {_date('s.FILING_DATE')} AS filing_date
             FROM submission s JOIN fund_reported_info i USING (ACCESSION_NUMBER)
             WHERE s.SUB_TYPE IN ('NPORT-P', 'NPORT-P/A')
@@ -97,10 +98,16 @@ def holdings(folder: Path) -> pd.DataFrame:
                trim(h.ISSUER_NAME) AS issuer_name, trim(h.ISSUER_TITLE) AS issuer_title,
                upper(trim(h.ISSUER_LEI)) AS issuer_lei, upper(trim(h.ISSUER_CUSIP)) AS cusip_raw, ids.isin_raw, ids.ticker,
                h.ASSET_CAT AS asset_cat, h.ISSUER_TYPE AS issuer_type, h.INVESTMENT_COUNTRY AS country, h.CURRENCY_CODE AS currency,
-               -- value in US dollars: N-PORT gives the value in the holding's currency and the rate used to convert it
-               CASE WHEN h.CURRENCY_CODE = 'USD' OR try_cast(h.EXCHANGE_RATE AS DOUBLE) IN (0, 1) OR h.EXCHANGE_RATE IS NULL
-                    THEN try_cast(h.CURRENCY_VALUE AS DOUBLE)
-                    ELSE try_cast(h.CURRENCY_VALUE AS DOUBLE) / try_cast(h.EXCHANGE_RATE AS DOUBLE) END AS value_usd
+               -- CURRENCY_VALUE is the value in US dollars (EXCHANGE_RATE is only the rate the fund used). Some filers type
+               -- the local-currency amount by mistake, so when the value contradicts the holding's own share of the fund's
+               -- net assets by more than ten times, it is rebuilt from that share.
+               try_cast(h.CURRENCY_VALUE AS DOUBLE) AS value_reported,
+               try_cast(h.PERCENTAGE AS DOUBLE) AS pct_of_net_assets,
+               CASE WHEN try_cast(h.PERCENTAGE AS DOUBLE) > 0 AND l.net_assets > 0 AND try_cast(h.CURRENCY_VALUE AS DOUBLE) > 0
+                     AND (try_cast(h.CURRENCY_VALUE AS DOUBLE) / (try_cast(h.PERCENTAGE AS DOUBLE) / 100) > 10 * l.net_assets
+                          OR try_cast(h.CURRENCY_VALUE AS DOUBLE) / (try_cast(h.PERCENTAGE AS DOUBLE) / 100) < l.net_assets / 10)
+                    THEN try_cast(h.PERCENTAGE AS DOUBLE) / 100 * l.net_assets
+                    ELSE try_cast(h.CURRENCY_VALUE AS DOUBLE) END AS value_usd
         FROM fund_reported_holding h
         JOIN latest l USING (ACCESSION_NUMBER)
         LEFT JOIN ids USING (HOLDING_ID)
