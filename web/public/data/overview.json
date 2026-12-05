@@ -18,20 +18,20 @@
   {
    "universe_group": "all",
    "securities": 6000,
-   "resolved": 4689,
-   "review": 1311,
-   "review_per_1000": 218.5,
+   "resolved": 4688,
+   "review": 1312,
+   "review_per_1000": 218.7,
    "value_usd": 36729553466739.016,
-   "value_usd_resolved": 32334123360022.984
+   "value_usd_resolved": 32333452311932.754
   },
   {
    "universe_group": "top",
    "securities": 5000,
-   "resolved": 4084,
-   "review": 916,
-   "review_per_1000": 183.2,
+   "resolved": 4083,
+   "review": 917,
+   "review_per_1000": 183.4,
    "value_usd": 36705927280658.65,
-   "value_usd_resolved": 32314672290844.07
+   "value_usd_resolved": 32314001242753.84
   },
   {
    "universe_group": "random",
@@ -71,8 +71,8 @@
   {
    "review_reason": "reported_lei_inactive",
    "universe_group": "top",
-   "n": 15,
-   "value_usd": 98351376258.43997
+   "n": 16,
+   "value_usd": 99022424348.66997
   },
   {
    "review_reason": "no_figi",
@@ -81,16 +81,16 @@
    "value_usd": 225252141.58999997
   },
   {
-   "review_reason": "reported_lei_not_in_gleif",
-   "universe_group": "top",
-   "n": 4,
-   "value_usd": 98824823724.99007
-  },
-  {
    "review_reason": "reported_lei_inactive",
    "universe_group": "random",
    "n": 4,
    "value_usd": 21788374.230000004
+  },
+  {
+   "review_reason": "reported_lei_not_in_gleif",
+   "universe_group": "top",
+   "n": 4,
+   "value_usd": 98824823724.99007
   },
   {
    "review_reason": "lei_disagreement",
@@ -105,16 +105,16 @@
    "value_usd": 2220066335.2900004
   },
   {
-   "review_reason": "ambiguous_figi",
-   "universe_group": "random",
-   "n": 1,
-   "value_usd": 199559059.32
-  },
-  {
    "review_reason": "reported_lei_not_in_gleif",
    "universe_group": "random",
    "n": 1,
    "value_usd": 6597727.87
+  },
+  {
+   "review_reason": "ambiguous_figi",
+   "universe_group": "random",
+   "n": 1,
+   "value_usd": 199559059.32
   }
  ],
  "conflicts": [
@@ -130,8 +130,8 @@
   },
   {
    "conflict": "reported LEI retired, merged or annulled",
-   "n": 20,
-   "value_usd": 99179407250.99998
+   "n": 21,
+   "value_usd": 99850455341.22998
   },
   {
    "conflict": "reported LEI not found in GLEIF",

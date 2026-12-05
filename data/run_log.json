@@ -57,5 +57,64 @@
    }
   ],
   "ok": true
+ },
+ {
+  "started": "2026-12-05T12:04:49+00:00",
+  "trigger": "schedule",
+  "steps": [
+   {
+    "step": "openfigi",
+    "seconds": 2.0,
+    "ok": true,
+    "out": {
+     "securities": 6000,
+     "with_results": 5862,
+     "result_rows": 323408
+    }
+   },
+   {
+    "step": "gleif",
+    "seconds": 61.7,
+    "ok": true,
+    "out": {
+     "isin_lei_file": "isin-lei-20261205T081511.zip",
+     "isin_lei_rows": 3237,
+     "leis_asked": 3761,
+     "leis_found": 3756
+    }
+   },
+   {
+    "step": "edgar",
+    "seconds": 0.0,
+    "ok": true,
+    "out": {
+     "tickers": 10400,
+     "source": "saved copy"
+    }
+   },
+   {
+    "step": "dbt",
+    "seconds": 3.0,
+    "ok": true,
+    "out": {
+     "dbt": "build",
+     "ok": true
+    }
+   },
+   {
+    "step": "publish",
+    "seconds": 0.1,
+    "ok": true,
+    "out": {
+     "securities": 6000,
+     "files": [
+      "overview.json",
+      "lookup.json",
+      "runs.json"
+     ]
+    }
+   }
+  ],
+  "ok": true
  }
 ]
